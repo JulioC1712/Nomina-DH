@@ -1,0 +1,123 @@
+/* Estilos globales para DH Vital */
+:root {
+  --primary-color: #2c3e50;
+  --secondary-color: #3498db;
+  --success-color: #27ae60;
+  --warning-color: #f39c12;
+  --danger-color: #e74c3c;
+  --light-color: #ecf0f1;
+  --dark-color: #2c3e50;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+}
+
+/* Navbar personalizada */
+.navbar-dh-vital {
+  background-color: var(--primary-color) !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Cards personalizadas */
+.card-dh-vital {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+}
+
+.card-dh-vital:hover {
+  transform: translateY(-2px);
+}
+
+/* Botones personalizados */
+.btn-dh-vital {
+  background-color: var(--secondary-color);
+  border-color: var(--secondary-color);
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.btn-dh-vital:hover {
+  background-color: #2980b9;
+  border-color: #2980b9;
+}
+
+/* Loading spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid var(--secondary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Utilidades */
+.text-primary-dh {
+  color: var(--primary-color) !important;
+}
+
+.bg-primary-dh {
+  background-color: var(--primary-color) !important;
+}
+
+/* Estilos para el Sidebar */
+.sidebar {
+  transition: all 0.3s ease;
+}
+
+.sidebar .nav-link {
+  transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+  background-color: #f8f9fa !important;
+  transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.hover-bg-light:hover {
+  background-color: #f8f9fa;
+}
+
+/* Estilos para la zona de upload */
+.drop-zone {
+  border: 2px dashed #dee2e6;
+  background-color: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.drop-zone:hover {
+  border-color: #3498db;
+  background-color: #e3f2fd;
+}
+
+.drop-zone.drag-active {
+  border-color: #27ae60;
+  background-color: #d4edda;
+}
+
+/* Mejoras generales */
+.rounded-pill {
+  border-radius: 50rem !important;
+}
+
+.opacity-75 {
+  opacity: 0.75;
+}
+
+.fw-medium {
+  font-weight: 500;
+}
