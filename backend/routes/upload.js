@@ -51,6 +51,7 @@ router.post('/', authenticateToken, upload.array('file'), async (req, res) => {
     }
 
     const results = [];
+    const errors = [];
 
     for (const file of req.files) {
       try {
@@ -59,44 +60,56 @@ router.post('/', authenticateToken, upload.array('file'), async (req, res) => {
         // Leer el archivo PDF
         const fileBuffer = fs.readFileSync(file.path);
         
-        // Extraer datos del PDF (simulado por ahora)
+        // Extraer datos del PDF
         const pdfData = await PDFParser.extractData(fileBuffer);
         
-        // Guardar archivo permanentemente
-        const savedFile = await FileManager.saveFile(file, pdfData.periodo);
+        // Crear estructura de carpetas para el archivo final
+        const year = new Date().getFullYear();
+        const month = (new Date().getMonth() + 1).toString().padStart(2, '0');
+        const finalDir = `./storage/nominas/${year}/${month}`;
         
-        // Crear registro en base de datos (simulado)
-        const recordId = Date.now(); // ID temporal
+        // Asegurar que la carpeta existe
+        if (!fs.existsSync(finalDir)) {
+          fs.mkdirSync(finalDir, { recursive: true });
+          console.log(`📁 Carpeta creada: ${finalDir}`);
+        }
+        
+        // Generar nombre único para el archivo final
+        const safeName = file.originalname
+          .replace(/\.[^/.]+$/, "") // Remove extension
+          .replace(/[^a-z0-9]/gi, '_')
+          .toLowerCase();
+        
+        const finalFileName = `${safeName}_${Date.now()}_${Math.round(Math.random() * 1E9)}.pdf`;
+        const finalPath = path.join(finalDir, finalFileName);
+        
+        // Mover archivo a ubicación final
+        fs.renameSync(file.path, finalPath);
+        console.log(`✅ Archivo guardado en: ${finalPath}`);
+        
+        // Generar hash MD5 del archivo
+        const crypto = require('crypto');
+        const hash = crypto.createHash('md5').update(fileBuffer).digest('hex');
         
         results.push({
           success: true,
           filename: file.originalname,
-          savedAs: savedFile.ruta,
+          savedAs: finalPath,
           extractedData: pdfData,
-          recordId: recordId,
+          fileHash: hash,
+          recordId: Date.now(),
           message: 'PDF procesado correctamente'
         });
         
-        // Mover archivo temporal a ubicación permanente
-        const finalPath = `./storage/nominas/temp/${file.filename}`;
-        const finalDir = path.dirname(finalPath);
-        
-        if (!fs.existsSync(finalDir)) {
-          fs.mkdirSync(finalDir, { recursive: true });
-        }
-        
-        fs.renameSync(file.path, finalPath);
-        
       } catch (fileError) {
-        console.error(`❌ Error procesando ${file.originalname}:`, fileError);
+        console.error(`❌ Error procesando ${file.originalname}:`, fileError.message);
         
-        // Eliminar archivo temporal si hay error
+        // Limpiar archivo temporal si existe
         if (fs.existsSync(file.path)) {
           fs.unlinkSync(file.path);
         }
         
-        results.push({
-          success: false,
+        errors.push({
           filename: file.originalname,
           error: fileError.message,
           message: 'Error al procesar PDF'
@@ -104,8 +117,8 @@ router.post('/', authenticateToken, upload.array('file'), async (req, res) => {
       }
     }
 
-    const successCount = results.filter(r => r.success).length;
-    const errorCount = results.filter(r => !r.success).length;
+    const successCount = results.length;
+    const errorCount = errors.length;
 
     console.log(`📊 Resultado del upload: ${successCount} exitosos, ${errorCount} errores`);
 
@@ -117,7 +130,7 @@ router.post('/', authenticateToken, upload.array('file'), async (req, res) => {
         successful: successCount,
         failed: errorCount
       },
-      details: results
+      details: [...results, ...errors.map(e => ({ success: false, ...e }))]
     });
 
   } catch (error) {
